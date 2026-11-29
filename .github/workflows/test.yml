@@ -1,0 +1,35 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.entry.python }} on ${{ matrix.entry.os }}
+    runs-on: ${{ matrix.entry.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        entry:
+          - { python: '3.11', os: ubuntu-latest }
+          - { python: '3.15', os: ubuntu-latest }
+          - { python: '3.15', os: macos-latest }
+          - { python: '3.15', os: windows-latest }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set Up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.entry.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install Dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run Tests
+        run: pytest
